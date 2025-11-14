@@ -28,7 +28,6 @@ export class OrganizationsController {
 
   @Get()
   async myOrgs(@CurrentUser() user: CurrentUserPayload) { 
-    console.log(`user ----- ${JSON.stringify(user)}`);
     return this.orgsService.getUserOrgs(user.sub);
   }
 
@@ -41,5 +40,14 @@ export class OrganizationsController {
     @Body() dto: AddMemberDto,
   ) {
     return this.orgsService.addMember(user.sub, orgId, dto.email, dto.role);
+  }
+  @Get(':orgId/members')
+  @UseGuards(OrgRoleGuard)
+  @Roles(OrgRole.ADMIN, OrgRole.OWNER, OrgRole.MEMBER)
+  async getMembers(
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('orgId') orgId: string,
+  ) {
+    return this.orgsService.getMembers(user.sub, orgId);
   }
 }

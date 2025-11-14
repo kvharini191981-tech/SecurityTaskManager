@@ -25,9 +25,7 @@ export class AuthService {
   }
 
   async login(user: User) {
-    console.log("user---", user)
     const memberships = await this.usersService.getUserMemberships(user.id);
-    console.log("memberships-----",memberships)
     const payload = {
       sub: user.id,
       email: user.email,
@@ -40,8 +38,6 @@ export class AuthService {
 
     const accessToken = this.jwtService.sign(payload);
 
-    console.log(`[DEBUG TOKEN] Generated Access Token: ${accessToken}`);
-
     return {
       accessToken,
     };
@@ -52,7 +48,6 @@ export class AuthService {
     if (existing) {
       throw new BadRequestException('Email already registered');
     }
-    console.log("testing dto ", dto)
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
 
@@ -61,7 +56,6 @@ export class AuthService {
       passwordHash,
       name: dto.name,
     });
-    console.log("done new user")
     return this.login(newUser);
   }
 }

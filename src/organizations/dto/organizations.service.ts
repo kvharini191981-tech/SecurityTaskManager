@@ -77,8 +77,6 @@ export class OrganizationsService {
     email: string,
     role: OrgRole,
   ) {
-      console.log("owner id----- ", actorUserId)
-    console.log("orgNamr ", orgId)
     const actorMembership = await this.ensureMembership(actorUserId, orgId);
 
     if (![OrgRole.OWNER, OrgRole.ADMIN].includes(actorMembership.role)) {
@@ -123,5 +121,19 @@ export class OrganizationsService {
     });
 
     return saved;
+  }
+  async getMembers(requestingUserId: string, orgId: string) {
+    await this.ensureMembership(requestingUserId, orgId);
+
+    const memberships = await this.membershipRepo.find({
+      where: { organization: { id: orgId } },
+      relations: ['user'], 
+    });
+
+    return memberships.map((m) => ({
+      id: m.id,
+      email: (m.user as User).email,
+      role: m.role,
+    }));
   }
 }

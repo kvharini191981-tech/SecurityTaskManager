@@ -33,7 +33,6 @@ export class OrgRoleGuard implements CanActivate {
     }
 
     const membership = (user.memberships || []).find((m) => m.orgId === orgId);
-    console.log("membership----", membership)
     if (!membership) {
       throw new ForbiddenException('Not a member of this organization');
 

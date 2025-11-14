@@ -38,8 +38,15 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config, {});
   SwaggerModule.setup('docs', app, document);
-
-  await app.listen(3000);
-  console.log(`Application is running on: ${await app.getUrl()}`);
+   app.enableCors({
+    origin: ['http://localhost:4200', 'http://127.0.0.1:4200'],
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    credentials: true,
+  });
+app.getHttpAdapter().get('/api/docs-json', (req, res) => res.json(document));
+await app.listen(3000, '0.0.0.0');
+const url = await app.getUrl();
+  console.log(`Application is running on: http://localhost:3000` , url);
+console.log(`Swagger UI: http://localhost:3000/api/docs`);
 }
 bootstrap();
